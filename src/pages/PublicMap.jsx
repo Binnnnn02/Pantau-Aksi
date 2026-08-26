@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { RefreshCw } from 'lucide-react';
-
 import MapComponent from '../components/MapComponent';
 import IncidentSidebar from '../components/IncidentSidebar';
 import { useIncidents } from '../hooks/useIncidents';
+import LatestUpdateBanner from '../components/LatestUpdateBanner';
 
 export default function PublicMap() {
   const { incidents, loading, refetch } = useIncidents();
@@ -62,20 +62,22 @@ export default function PublicMap() {
           onSelect={setSelectedIncident}
         />
 
-        <div className="flex-1 relative">
-          {loading && (
-            <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-20">
-              <p className="text-sm font-medium text-slate-600 animate-pulse">
-                Memuat peta kondisi area...
-              </p>
-            </div>
-          )}
+        <div className="flex-1 relative min-h-0">
+  <LatestUpdateBanner incidents={incidents} />
 
-          <MapComponent
-            incidents={incidents}
-            selectedIncident={selectedIncident}
-          />
-        </div>
+  {loading && (
+    <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-20">
+      <p className="text-sm font-medium text-slate-600 animate-pulse">
+        Memuat peta kondisi area...
+      </p>
+    </div>
+  )}
+
+  <MapComponent
+    incidents={incidents}
+    selectedIncident={selectedIncident}
+  />
+</div>
       </div>
     </div>
   );
