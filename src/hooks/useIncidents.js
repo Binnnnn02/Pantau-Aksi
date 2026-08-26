@@ -22,7 +22,10 @@ export function useIncidents() {
         const { data, error: fetchError } = await supabase
           .from("incidents")
           .select("*")
-          .order("last_updated", { ascending: false });
+          .in("lifecycle", ["AKTIF", "TERKENDALI"])
+          .order("last_updated", {
+            ascending: false,
+          });
 
         if (fetchError) {
           throw fetchError;
@@ -31,8 +34,14 @@ export function useIncidents() {
         setIncidents(data || []);
         setLastSynced(new Date());
       } catch (err) {
-        console.error("Gagal mengambil data incidents:", err);
-        setError(err.message || "Gagal memuat data kejadian");
+        console.error(
+          "Gagal mengambil data incidents:",
+          err
+        );
+
+        setError(
+          err.message || "Gagal memuat data kejadian"
+        );
       } finally {
         setLoading(false);
         setRefreshing(false);
@@ -45,7 +54,7 @@ export function useIncidents() {
     // Load pertama
     fetchIncidents(true);
 
-    // Auto refresh setiap 30 detik
+    // Refresh otomatis setiap 30 detik
     const interval = setInterval(() => {
       fetchIncidents(false);
     }, 30000);

@@ -2,6 +2,7 @@ import React from "react";
 import StatusBadge from "./StatusBadge";
 import UpdateAge from "./UpdateAge";
 import { formatWIB } from "../utils/timeUtils";
+import LifecycleBadge from "./LifecycleBadge";
 
 export default function IncidentSidebar({
   incidents = [],
@@ -54,6 +55,12 @@ export default function IncidentSidebar({
               <div className="mt-2">
                 <StatusBadge status={item.status} />
               </div>
+
+              <div className="mt-2">
+  <LifecycleBadge
+    lifecycle={item.lifecycle}
+  />
+</div>
 
               {/* Deskripsi */}
               {item.description && (
