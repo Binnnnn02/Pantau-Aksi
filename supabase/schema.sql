@@ -111,7 +111,17 @@ create policy "authenticated manage incident_updates"
 -- REALTIME
 -- Wajib supaya peta publik auto-update (dipakai di useIncidents.js)
 -- =========================================================
-alter publication supabase_realtime add table public.incidents;
+do $$
+begin
+  if not exists (
+    select 1 from pg_publication_tables
+    where pubname = 'supabase_realtime'
+      and schemaname = 'public'
+      and tablename = 'incidents'
+  ) then
+    alter publication supabase_realtime add table public.incidents;
+  end if;
+end $$;
 
 -- =========================================================
 -- SELESAI (schema dasar)

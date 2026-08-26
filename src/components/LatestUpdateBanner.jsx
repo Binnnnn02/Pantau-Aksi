@@ -24,7 +24,7 @@ export default function LatestUpdateBanner({ incidents = [] }) {
     return (
       <button
         onClick={() => setIsClosed(false)}
-        className="absolute top-3 left-1/2 -translate-x-1/2 z-[900] flex items-center gap-2 bg-white/95 backdrop-blur border border-slate-200 shadow-lg rounded-full px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-all"
+        className="flex items-center gap-2 bg-white/95 backdrop-blur border border-slate-200 shadow-lg rounded-full px-4 py-2 text-xs font-medium text-slate-700 hover:bg-slate-50 transition-all"
         title="Tampilkan update terbaru"
       >
         <Bell className="w-4 h-4" />
@@ -35,7 +35,7 @@ export default function LatestUpdateBanner({ incidents = [] }) {
 
   if (!latestIncident) {
     return (
-      <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[900] w-[calc(100%-2rem)] max-w-xl">
+      <div className="w-full sm:max-w-xl">
         <div className="flex items-center gap-3 rounded-xl border border-slate-200 bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
           <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0" />
 
@@ -67,7 +67,7 @@ export default function LatestUpdateBanner({ incidents = [] }) {
     latestIncident.status === 'Hitam';
 
   return (
-    <div className="absolute top-3 left-1/2 -translate-x-1/2 z-[900] w-[calc(100%-2rem)] max-w-xl">
+    <div className="w-full sm:max-w-xl">
       <div
         className={`rounded-xl border px-4 py-3 shadow-lg backdrop-blur ${
           isDanger

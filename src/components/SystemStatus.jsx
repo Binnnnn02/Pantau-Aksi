@@ -77,7 +77,7 @@ export default function SystemStatus({
   const isSyncing = loading || refreshing;
 
   return (
-    <div className="absolute top-3 right-3 z-[900]">
+    <div className="shrink-0">
       <div
         className={`min-w-[210px] rounded-xl border shadow-lg backdrop-blur ${status.bg}/95 ${status.border}`}
       >

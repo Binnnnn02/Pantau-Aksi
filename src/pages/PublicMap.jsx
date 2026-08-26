@@ -40,15 +40,19 @@ export default function PublicMap() {
       />
 
       <div className="flex-1 relative min-h-0">
-        <LatestUpdateBanner incidents={incidents} />
+        <div className="absolute inset-x-3 top-3 z-[900] flex flex-col sm:flex-row sm:items-start gap-2">
+          <LatestUpdateBanner incidents={incidents} />
 
-        <SystemStatus
-          loading={loading}
-          refreshing={refreshing}
-          error={error}
-          lastSynced={lastSynced}
-          onRefresh={refetch}
-        />
+          <div className="self-end sm:self-auto sm:ml-auto">
+            <SystemStatus
+              loading={loading}
+              refreshing={refreshing}
+              error={error}
+              lastSynced={lastSynced}
+              onRefresh={refetch}
+            />
+          </div>
+        </div>
 
         {loading && (
           <div className="absolute inset-0 flex items-center justify-center bg-white/80 z-[1001]">
