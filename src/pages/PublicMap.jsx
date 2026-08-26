@@ -3,6 +3,8 @@ import MapComponent from "../components/MapComponent";
 import IncidentSidebar from "../components/IncidentSidebar";
 import LatestUpdateBanner from "../components/LatestUpdateBanner";
 import SystemStatus from "../components/SystemStatus";
+import NotificationToastStack from "../components/NotificationToast";
+import IncidentHistoryModal from "../components/IncidentHistoryModal";
 import { useIncidents } from "../hooks/useIncidents";
 
 export default function PublicMap() {
@@ -12,10 +14,21 @@ export default function PublicMap() {
     refreshing,
     error,
     lastSynced,
+    notifications,
+    dismissNotification,
     refetch,
   } = useIncidents();
 
   const [selectedIncident, setSelectedIncident] = useState(null);
+  const [historyIncident, setHistoryIncident] = useState(null);
+
+  function handleNotifClick(notif) {
+    const incident = incidents.find((i) => i.id === notif.incidentId);
+    if (incident) {
+      setSelectedIncident(incident);
+    }
+    dismissNotification(notif.id);
+  }
 
   return (
     <div className="flex flex-1 min-h-0">
@@ -23,6 +36,7 @@ export default function PublicMap() {
         incidents={incidents}
         selectedId={selectedIncident?.id}
         onSelect={setSelectedIncident}
+        onShowHistory={setHistoryIncident}
       />
 
       <div className="flex-1 relative min-h-0">
@@ -68,8 +82,21 @@ export default function PublicMap() {
         <MapComponent
           incidents={incidents}
           selectedIncident={selectedIncident}
+          onShowHistory={setHistoryIncident}
         />
       </div>
+
+      <NotificationToastStack
+        notifications={notifications}
+        onDismiss={dismissNotification}
+        onNotifClick={handleNotifClick}
+      />
+
+      <IncidentHistoryModal
+        incident={historyIncident}
+        onClose={() => setHistoryIncident(null)}
+        isAdmin={false}
+      />
     </div>
   );
 }

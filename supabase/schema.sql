@@ -114,9 +114,67 @@ create policy "authenticated manage incident_updates"
 alter publication supabase_realtime add table public.incidents;
 
 -- =========================================================
--- SELESAI
--- Langkah berikutnya:
--- 1. Buat user admin: Supabase Dashboard > Authentication > Users > Add user
--- 2. Salin Project URL & anon public key: Settings > API
--- 3. Isi ke file .env (lihat .env.example)
+-- SELESAI (schema dasar)
+-- =========================================================
+
+-- =========================================================
+-- MIGRASI: lifecycle, riwayat lengkap, & rute alternatif
+-- Aman dijalankan berkali-kali (idempotent).
+-- =========================================================
+
+-- ---- 1. Kolom LIFECYCLE di incidents ----
+-- Menggantikan is_active (boolean) dengan status siklus yang lebih deskriptif.
+alter table public.incidents
+  add column if not exists lifecycle text not null default 'AKTIF';
+
+do $$
+begin
+  if not exists (
+    select 1 from pg_constraint where conname = 'incidents_lifecycle_check'
+  ) then
+    alter table public.incidents
+      add constraint incidents_lifecycle_check
+      check (lifecycle in ('AKTIF', 'TERKENDALI', 'SELESAI', 'DIARSIPKAN'));
+  end if;
+end $$;
+
+-- Backfill data lama berdasarkan is_active
+update public.incidents set lifecycle = 'AKTIF' where is_active = true and lifecycle is null;
+update public.incidents set lifecycle = 'DIARSIPKAN' where is_active = false and lifecycle = 'AKTIF';
+
+create index if not exists idx_incidents_lifecycle on public.incidents (lifecycle);
+
+-- ---- 2. Kolom RUTE ALTERNATIF ----
+alter table public.incidents add column if not exists alternative_route text;
+
+-- ---- 3. Perluas incident_updates untuk riwayat lengkap ----
+alter table public.incident_updates add column if not exists previous_lifecycle text;
+alter table public.incident_updates add column if not exists new_lifecycle text;
+alter table public.incident_updates add column if not exists changed_by_email text;
+
+-- ---- 4. Perbarui RLS: publik baca berdasarkan lifecycle, bukan is_active ----
+drop policy if exists "public read active incidents" on public.incidents;
+create policy "public read active incidents"
+  on public.incidents for select
+  to anon
+  using (lifecycle in ('AKTIF', 'TERKENDALI'));
+
+-- ---- 5. View publik untuk riwayat (tanpa data admin/email) ----
+create or replace view public.incident_updates_public as
+  select
+    id,
+    incident_id,
+    previous_status,
+    new_status,
+    previous_lifecycle,
+    new_lifecycle,
+    notes,
+    created_at
+  from public.incident_updates
+  order by created_at desc;
+
+grant select on public.incident_updates_public to anon, authenticated;
+
+-- =========================================================
+-- SELESAI MIGRASI
 -- =========================================================

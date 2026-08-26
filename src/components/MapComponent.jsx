@@ -8,6 +8,7 @@ import {
   useMapEvents,
 } from 'react-leaflet';
 import L from 'leaflet';
+import { Navigation, History } from 'lucide-react';
 import StatusBadge from './StatusBadge';
 import {
   calculateExpiration,
@@ -169,6 +170,7 @@ export default function MapComponent({
   pickedLocation = null,
   onLocationSelect,
   selectedIncident = null,
+  onShowHistory,
 }) {
   const jakartaCenter =
     pickedLocation || [-6.2088, 106.8456];
@@ -286,6 +288,32 @@ export default function MapComponent({
                       </span>
                     </div>
                   </div>
+
+                  {incident.alternative_route && (
+                    <div className="rounded-lg bg-blue-50 border border-blue-100 p-2">
+                      <p className="text-[11px] font-semibold text-blue-700 flex items-center gap-1">
+                        <Navigation className="w-3 h-3" /> Rute Alternatif Disarankan
+                      </p>
+                      <p className="mt-0.5 text-xs text-blue-800">{incident.alternative_route}</p>
+                      <a
+                        href={`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(incident.alternative_route)}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-semibold text-blue-700 hover:text-blue-900 underline"
+                      >
+                        Buka rute di Google Maps
+                      </a>
+                    </div>
+                  )}
+
+                  {onShowHistory && (
+                    <button
+                      onClick={() => onShowHistory(incident)}
+                      className="w-full flex items-center justify-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-blue-700 border border-slate-200 hover:border-blue-200 hover:bg-blue-50 rounded-lg py-1.5 transition"
+                    >
+                      <History className="w-3.5 h-3.5" /> Lihat Riwayat Perubahan
+                    </button>
+                  )}
                 </div>
               </Popup>
             </Marker>
