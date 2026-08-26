@@ -1,40 +1,66 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '../lib/supabase';
+import { useCallback, useEffect, useState } from "react";
+import { supabase } from "../lib/supabase";
 
 export function useIncidents() {
   const [incidents, setIncidents] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [refreshing, setRefreshing] = useState(false);
+  const [error, setError] = useState(null);
+  const [lastSynced, setLastSynced] = useState(null);
+
+  const fetchIncidents = useCallback(
+    async (showLoading = false) => {
+      try {
+        if (showLoading) {
+          setLoading(true);
+        } else {
+          setRefreshing(true);
+        }
+
+        setError(null);
+
+        const { data, error: fetchError } = await supabase
+          .from("incidents")
+          .select("*")
+          .order("last_updated", { ascending: false });
+
+        if (fetchError) {
+          throw fetchError;
+        }
+
+        setIncidents(data || []);
+        setLastSynced(new Date());
+      } catch (err) {
+        console.error("Gagal mengambil data incidents:", err);
+        setError(err.message || "Gagal memuat data kejadian");
+      } finally {
+        setLoading(false);
+        setRefreshing(false);
+      }
+    },
+    []
+  );
 
   useEffect(() => {
-    fetchIncidents();
-    const subscription = supabase
-      .channel('public:incidents')
-      .on('postgres_changes', { event: '*', schema: 'public', table: 'incidents' }, () => {
-        fetchIncidents();
-      })
-      .subscribe();
+    // Load pertama
+    fetchIncidents(true);
+
+    // Auto refresh setiap 30 detik
+    const interval = setInterval(() => {
+      fetchIncidents(false);
+    }, 30000);
 
     return () => {
-      supabase.removeChannel(subscription);
+      clearInterval(interval);
     };
-  }, []);
+  }, [fetchIncidents]);
 
-  async function fetchIncidents() {
-    try {
-      const { data, error } = await supabase
-        .from('incidents')
-        .select('*')
-        .eq('is_active', true)
-        .order('last_updated', { ascending: false });
-
-      if (error) throw error;
-      setIncidents(data || []);
-    } catch (err) {
-      console.error('Error fetching incidents:', err);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  return { incidents, loading, refetch: fetchIncidents };
+  return {
+    incidents,
+    loading,
+    refreshing,
+    error,
+    lastSynced,
+    refetch: () => fetchIncidents(false),
+  };
 }
